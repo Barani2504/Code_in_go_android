@@ -117,6 +117,8 @@ object AshCosmeticAssets {
             val gif = when (id) {
                 "hat_cipher_helm" -> R.raw.ash_hat_cipher_helm_flying
                 "crown_gold", "crown_tree" -> R.raw.ash_crown_gold_flying
+                "cap_code" -> R.raw.ash_cap_code_flying
+                "hat_wizard" -> R.raw.ash_hat_wizard_flying
                 else -> null
             }
             if (gif != null) return gif to id
@@ -138,6 +140,8 @@ object AshCosmeticAssets {
             val gif = when (id) {
                 "hat_cipher_helm" -> R.raw.ash_hat_cipher_helm_talking
                 "crown_gold", "crown_tree" -> R.raw.ash_crown_gold_talking
+                "cap_code" -> R.raw.ash_cap_code_talking
+                "hat_wizard" -> R.raw.ash_hat_wizard_talking
                 else -> null
             }
             if (gif != null) return gif to id
