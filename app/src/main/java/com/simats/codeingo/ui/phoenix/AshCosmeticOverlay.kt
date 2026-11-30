@@ -102,6 +102,48 @@ object AshCosmeticAssets {
         }
         return R.raw.phoenix_waving to null
     }
+
+    /**
+     * Returns the 5-second flying GIF for the current equipped loadout,
+     * falling back to [R.raw.phoenix_flying_nodes].
+     */
+    fun resolveFlyingAshGif(
+        headwearId: String,
+        outfitId: String,
+        accessoryId: String
+    ): Pair<Int, String?> {
+        val candidates = listOf(headwearId, accessoryId, outfitId)
+        for (id in candidates) {
+            val gif = when (id) {
+                "hat_cipher_helm" -> R.raw.ash_hat_cipher_helm_flying
+                "crown_gold", "crown_tree" -> R.raw.ash_crown_gold_flying
+                else -> null
+            }
+            if (gif != null) return gif to id
+        }
+        return R.raw.phoenix_flying_nodes to null
+    }
+
+    /**
+     * Returns the 5-second talking GIF for the current equipped loadout,
+     * falling back to [R.raw.phoenix_talking].
+     */
+    fun resolveTalkingAshGif(
+        headwearId: String,
+        outfitId: String,
+        accessoryId: String
+    ): Pair<Int, String?> {
+        val candidates = listOf(headwearId, accessoryId, outfitId)
+        for (id in candidates) {
+            val gif = when (id) {
+                "hat_cipher_helm" -> R.raw.ash_hat_cipher_helm_talking
+                "crown_gold", "crown_tree" -> R.raw.ash_crown_gold_talking
+                else -> null
+            }
+            if (gif != null) return gif to id
+        }
+        return R.raw.phoenix_talking to null
+    }
 }
 
 /**

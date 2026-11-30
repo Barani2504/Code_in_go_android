@@ -426,23 +426,35 @@ fun PhoenixNodeJumpFlightView(
                 },
             contentAlignment = Alignment.Center
         ) {
-            val (fittedGifRes, bakedId) = AshCosmeticAssets.resolveFittedAshGif(
-                headwearId = equippedCosmetics.headwearId,
-                outfitId = equippedCosmetics.outfitId,
-                accessoryId = equippedCosmetics.accessoryId
-            )
+            val (fittedGifRes, bakedId) = when {
+                isFlying -> AshCosmeticAssets.resolveFlyingAshGif(
+                    headwearId = equippedCosmetics.headwearId,
+                    outfitId = equippedCosmetics.outfitId,
+                    accessoryId = equippedCosmetics.accessoryId
+                )
+                isSpeaking -> AshCosmeticAssets.resolveTalkingAshGif(
+                    headwearId = equippedCosmetics.headwearId,
+                    outfitId = equippedCosmetics.outfitId,
+                    accessoryId = equippedCosmetics.accessoryId
+                )
+                else -> AshCosmeticAssets.resolveFittedAshGif(
+                    headwearId = equippedCosmetics.headwearId,
+                    outfitId = equippedCosmetics.outfitId,
+                    accessoryId = equippedCosmetics.accessoryId
+                )
+            }
 
-            if (isWaving || isSpeaking || bakedId != null) {
-                val wavingPainter = rememberAsyncImagePainter(
+            if (isFlying || isWaving || isSpeaking || bakedId != null) {
+                val activePainter = rememberAsyncImagePainter(
                     model = ImageRequest.Builder(context)
                         .data(fittedGifRes)
                         .crossfade(false)
-                        .setParameter("wave_token", "${waveToken}_$fittedGifRes", memoryCacheKey = "phoenix_waving_${waveToken}_$fittedGifRes")
+                        .setParameter("wave_token", "${waveToken}_${isFlying}_${isSpeaking}_$fittedGifRes", memoryCacheKey = "phoenix_anim_${waveToken}_${isFlying}_${isSpeaking}_$fittedGifRes")
                         .build(),
                     imageLoader = imageLoader
                 )
                 Image(
-                    painter = wavingPainter,
+                    painter = activePainter,
                     contentDescription = "Phoenix Companion",
                     contentScale = ContentScale.Fit,
                     modifier = Modifier.size(width, height)
