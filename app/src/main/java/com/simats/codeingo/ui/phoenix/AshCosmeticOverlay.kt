@@ -119,6 +119,7 @@ object AshCosmeticAssets {
                 "crown_gold", "crown_tree" -> R.raw.ash_crown_gold_flying
                 "cap_code" -> R.raw.ash_cap_code_flying
                 "hat_wizard" -> R.raw.ash_hat_wizard_flying
+                "cap_grad" -> R.raw.ash_cap_grad_flying
                 else -> null
             }
             if (gif != null) return gif to id
@@ -142,6 +143,7 @@ object AshCosmeticAssets {
                 "crown_gold", "crown_tree" -> R.raw.ash_crown_gold_talking
                 "cap_code" -> R.raw.ash_cap_code_talking
                 "hat_wizard" -> R.raw.ash_hat_wizard_talking
+                "cap_grad" -> R.raw.ash_cap_grad_talking
                 else -> null
             }
             if (gif != null) return gif to id
