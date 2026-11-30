@@ -623,6 +623,7 @@ fun MainDashboardScreen(
                                                             }
                                                         },
                                                         onStartClick = {
+                                                            selectedStageCardNode = null
                                                             if (node.levelNumber < activeLevelIndex && replayReturnLevelIndex == null) {
                                                                 replayReturnLevelIndex = activeLevelIndex
                                                             }
@@ -912,6 +913,7 @@ fun MainDashboardScreen(
                                                     title = if (isCardBoss) "BOSS BATTLE ⚔️" else "START • 5 QUESTIONS",
                                                     style = if (isCardBoss) AppButtonStyle.DANGER_CRIMSON else AppButtonStyle.PRIMARY_AMBER,
                                                     onClick = {
+                                                        selectedStageCardNode = null
                                                         if (cardNode.levelNumber < activeLevelIndex && replayReturnLevelIndex == null) {
                                                             replayReturnLevelIndex = activeLevelIndex
                                                         }

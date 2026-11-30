@@ -244,6 +244,7 @@ private fun AuthenticatedProfileBody(
     onClaimAchievement: ((String) -> Unit)? = null
 ) {
     var showCertificateSheet by remember { mutableStateOf(false) }
+    var showAllAchievementsSheet by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -367,7 +368,7 @@ private fun AuthenticatedProfileBody(
             totalXP = totalXP,
             achievements = achievements,
             onClaimAchievement = onClaimAchievement,
-            onViewAllClick = {}
+            onViewAllClick = { showAllAchievementsSheet = true }
         )
 
         // 6a. Exam Readiness & CNS Mastery Dashboard
@@ -395,6 +396,50 @@ private fun AuthenticatedProfileBody(
         )
 
         Spacer(modifier = Modifier.height(72.dp))
+    }
+
+    if (showAllAchievementsSheet) {
+        ModalBottomSheet(
+            onDismissRequest = { showAllAchievementsSheet = false },
+            containerColor = com.simats.codeingo.ui.theme.LocalDynamicThemeColors.current.cardBackground
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 12.dp)
+                    .navigationBarsPadding(),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text(
+                    text = "🏆 All Achievements",
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Black,
+                    color = LocalDynamicThemeColors.current.textPrimary
+                )
+                AchievementRow(
+                    icon = "🔥", level = 1, title = "Wildfire",
+                    subtitle = "Reach a 3-day streak",
+                    progress = minOf(streakDays, 3), maxProgress = 3,
+                    barColor = Color(0xFFFF9500),
+                    gradient = listOf(Color(0xFFD9381E), Color(0xFF8B1800))
+                )
+                AchievementRow(
+                    icon = "🧙‍♂️", level = 1, title = "Sage",
+                    subtitle = "Earn 100 XP in Cryptography labs",
+                    progress = minOf(totalXP, 100), maxProgress = 100,
+                    barColor = Color(0xFF2CB84B),
+                    gradient = listOf(Color(0xFF1E823C), Color(0xFF0F4D22))
+                )
+                AchievementRow(
+                    icon = "🛡️", level = 1, title = "Champion",
+                    subtitle = "Unlock leaderboards & compete",
+                    progress = 1, maxProgress = 1,
+                    barColor = Color(0xFF9E47FF),
+                    gradient = listOf(Color(0xFF6B2FB8), Color(0xFF3F1970))
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+            }
+        }
     }
 
     if (showCertificateSheet) {
@@ -1430,13 +1475,35 @@ private fun AddFriendsSection() {
             )
         }
 
+        val friendsContext = LocalContext.current
+        var showFindFriendsDialog by remember { mutableStateOf(false) }
+
+        if (showFindFriendsDialog) {
+            AlertDialog(
+                onDismissRequest = { showFindFriendsDialog = false },
+                containerColor = if (LocalDynamicThemeColors.current.isDark) Color(0xFF141A29) else Color.White,
+                title = { Text("🔍 Find Friends", fontWeight = FontWeight.Black, color = LocalDynamicThemeColors.current.textPrimary) },
+                text = {
+                    Text(
+                        "Share your AshCrypt handle (@${LocalizationManager.instance.userHandle.value}) with classmates or compete on the Diamond League Leaderboard!",
+                        color = LocalDynamicThemeColors.current.textSecondary
+                    )
+                },
+                confirmButton = {
+                    TextButton(onClick = { showFindFriendsDialog = false }) {
+                        Text("Got it", fontWeight = FontWeight.Bold)
+                    }
+                }
+            )
+        }
+
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             // Find Friends Row
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .liquidGlassCard(accentGlow = DuolingoBlue, cornerRadius = 16.dp)
-                    .clickable { }
+                    .clickable { showFindFriendsDialog = true }
                     .padding(14.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(14.dp)
@@ -1473,7 +1540,17 @@ private fun AddFriendsSection() {
                 modifier = Modifier
                     .fillMaxWidth()
                     .liquidGlassCard(accentGlow = AmberGold, cornerRadius = 16.dp)
-                    .clickable { }
+                    .clickable {
+                        val handle = LocalizationManager.instance.userHandle.value
+                        val shareIntent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(
+                                android.content.Intent.EXTRA_TEXT,
+                                "Join me on AshCrypt to master Cryptography & Network Security! Add me: @$handle"
+                            )
+                        }
+                        friendsContext.startActivity(android.content.Intent.createChooser(shareIntent, "Invite Friends to AshCrypt"))
+                    }
                     .padding(14.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(14.dp)

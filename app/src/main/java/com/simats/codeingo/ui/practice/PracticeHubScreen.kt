@@ -140,6 +140,8 @@ fun PracticeHubScreen(
 
     var repairingMistake by remember { mutableStateOf<MistakeVaultItem?>(null) }
     var selectedProblem by remember { mutableStateOf<InterviewProblem?>(null) }
+    var showDiagnosticSheet by remember { mutableStateOf(false) }
+    var activeMicroLab by remember { mutableStateOf<String?>(null) }
 
     if (onBack != null) {
         BackHandler(enabled = repairingMistake == null && selectedProblem == null) {
@@ -283,6 +285,13 @@ fun PracticeHubScreen(
                             val targetLevel = activeLevelIndex.coerceAtLeast(1)
                             onStartLesson?.invoke(targetChapter, targetLevel, 5, false)
                         },
+                        onStartBasecampStage = { levelNum ->
+                            onStartLesson?.invoke(0, levelNum, 4, false)
+                        },
+                        onOpenDiagnostic = { showDiagnosticSheet = true },
+                        onOpenBitLab = { activeMicroLab = "bit" },
+                        onOpenModuloLab = { activeMicroLab = "modulo" },
+                        onOpenXorLab = { activeMicroLab = "xor" },
                         onOpenMistakeVault = { selectedTab = 1 },
                         onOpenArena = onOpenBinaryTreeForest
                     )
@@ -491,6 +500,35 @@ fun PracticeHubScreen(
 
                         Spacer(modifier = Modifier.height(20.dp))
                     }
+                }
+            }
+        }
+
+        // Chapter 0: Diagnostic Placement Quiz Fullscreen Overlay
+        if (showDiagnosticSheet) {
+            BackHandler { showDiagnosticSheet = false }
+            Box(modifier = Modifier.fillMaxSize()) {
+                com.simats.codeingo.ui.exercise.DiagnosticScreen(
+                    gameManager = gameManager,
+                    onDismiss = { showDiagnosticSheet = false },
+                    onSelectChapter = { targetChapter ->
+                        showDiagnosticSheet = false
+                        if (targetChapter == 1) {
+                            gameManager.setActiveLevel(1)
+                        }
+                    }
+                )
+            }
+        }
+
+        // Chapter 0: Interactive Micro-Labs Fullscreen Overlays
+        activeMicroLab?.let { lab ->
+            BackHandler { activeMicroLab = null }
+            Box(modifier = Modifier.fillMaxSize()) {
+                when (lab) {
+                    "bit" -> com.simats.codeingo.ui.exercise.labs.BitTogglerLab(onDismiss = { activeMicroLab = null })
+                    "modulo" -> com.simats.codeingo.ui.exercise.labs.ModuloClockLab(onDismiss = { activeMicroLab = null })
+                    "xor" -> com.simats.codeingo.ui.exercise.labs.XorBoardLab(onDismiss = { activeMicroLab = null })
                 }
             }
         }
@@ -1235,6 +1273,11 @@ private fun DailyQuestsTab(
     onClaimQuest: (String) -> Unit,
     onClaimReward: () -> Unit,
     onOpenLesson: (() -> Unit)?,
+    onStartBasecampStage: ((Int) -> Unit)? = null,
+    onOpenDiagnostic: () -> Unit = {},
+    onOpenBitLab: () -> Unit = {},
+    onOpenModuloLab: () -> Unit = {},
+    onOpenXorLab: () -> Unit = {},
     onOpenMistakeVault: () -> Unit,
     onOpenArena: (() -> Unit)?
 ) {
@@ -1290,11 +1333,11 @@ private fun DailyQuestsTab(
             completedStages = basecampCompletedLevels,
             diagnosticTaken = diagnosticTaken,
             recommendedChapter = diagnosticRecommendedChapter ?: 1,
-            onOpenDiagnostic = {},
-            onOpenBitLab = {},
-            onOpenModuloLab = {},
-            onOpenXorLab = {},
-            onStartStage = { _, _ -> onOpenLesson?.invoke() },
+            onOpenDiagnostic = onOpenDiagnostic,
+            onOpenBitLab = onOpenBitLab,
+            onOpenModuloLab = onOpenModuloLab,
+            onOpenXorLab = onOpenXorLab,
+            onStartStage = { levelNum, _ -> (onStartBasecampStage ?: { onOpenLesson?.invoke() }).invoke(levelNum) },
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
         )
 

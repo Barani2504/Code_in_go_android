@@ -116,6 +116,7 @@ fun PhoenixNodeJumpFlightView(
     )
 
     val context = LocalContext.current
+    val isSpeaking by com.simats.codeingo.domain.PhoenixVoiceGuide.instance.isSpeaking.collectAsState()
     var isWaving by remember { mutableStateOf(false) }
     var waveToken by remember { mutableIntStateOf(0) }
     var waveJob by remember { mutableStateOf<Job?>(null) }
@@ -431,7 +432,7 @@ fun PhoenixNodeJumpFlightView(
                 accessoryId = equippedCosmetics.accessoryId
             )
 
-            if (isWaving || bakedId != null) {
+            if (isWaving || isSpeaking || bakedId != null) {
                 val wavingPainter = rememberAsyncImagePainter(
                     model = ImageRequest.Builder(context)
                         .data(fittedGifRes)
